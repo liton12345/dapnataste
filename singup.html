@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ApnaTaste | Sign Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-b from-[#f7fce8] via-white to-[#e9fbe7] min-h-screen flex items-center justify-center">
+
+<div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-6">
+
+  <!-- LOGO -->
+  <div class="text-center mb-6">
+    <h1 class="text-3xl font-extrabold italic text-black">
+      apna <span class="text-emerald-500">taste</span>
+    </h1>
+    <p class="text-sm text-gray-500 mt-1">
+      Create your account
+    </p>
+  </div>
+
+  <!-- FORM -->
+  <div class="space-y-4">
+
+    <input id="nameInput"
+      placeholder="Full Name"
+      class="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+    <input id="phoneInput"
+      placeholder="Mobile Number"
+      type="tel"
+      class="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+    <input id="emailInput"
+      placeholder="Email Address"
+      type="email"
+      class="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+    <input id="passwordInput"
+      placeholder="Password"
+      type="password"
+      class="w-full border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+    <button id="signupBtn"
+      class="w-full bg-black text-white py-3 rounded-xl font-bold text-lg hover:bg-gray-900 transition">
+      Create Account
+    </button>
+
+  </div>
+
+  <!-- FOOTER -->
+  <p class="text-center text-sm text-gray-500 mt-6">
+    Already have an account?
+    <a href="login.html" class="text-emerald-600 font-semibold">
+      Login
+    </a>
+  </p>
+
+</div>
+
+<!-- SCRIPT -->
+<script type="module">
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword
+} from
+  "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  serverTimestamp
+} from
+  "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+/* FIREBASE CONFIG */
+const firebaseConfig = {
+  apiKey: "AIzaSyDsLBG8ghcIZVTAmRYeIMsDsGBeKQQxIVY",
+  authDomain: "apnataste-47362.firebaseapp.com",
+  projectId: "apnataste-47362"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ELEMENTS */
+const nameInput = document.getElementById("nameInput");
+const phoneInput = document.getElementById("phoneInput");
+const emailInput = document.getElementById("emailInput");
+const passwordInput = document.getElementById("passwordInput");
+const signupBtn = document.getElementById("signupBtn");
+
+/* SIGNUP */
+signupBtn.onclick = async () => {
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+//   if (!name || !phone || !email || !password) {
+//     alert("Please fill all fields");
+//     return;
+//   }
+
+  try {
+    const cred = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    const uid = cred.user.uid;
+
+    await setDoc(doc(db, "deliveryBoys", uid), {
+      name,
+      phone,
+      email,
+      role: "deliveryBoy",
+      wallet: 0,
+      createdAt: serverTimestamp()
+    });
+
+    location.href = "index.html";
+
+  } catch (err) {
+    alert(err.message);
+  }
+};
+</script>
+
+</body>
+</html>
